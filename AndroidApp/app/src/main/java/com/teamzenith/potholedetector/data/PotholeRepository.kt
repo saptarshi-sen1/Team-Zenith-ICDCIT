@@ -17,22 +17,30 @@ class PotholeRepository @Inject constructor(
     val allReports: Flow<List<PotholeReport>> = dao.getAllReports()
 
     // ESP32: Poll for new events and save them locally
-    suspend fun syncWithEsp32() {
+    suspend fun syncWithEsp32(lat: Double, lng: Double) {
         try {
-            val events = esp32Api.getEvents()
-            events.forEach { event ->
-                // Basic logic to prevent duplicates could be added here
+            val response = esp32Api.getEvents()
+            response.events.forEach { event ->
+                // Map 'dip' to severity. Assuming negative dip means depth.
+                // Example: -22 is deeper than -16.
+                val depth = kotlin.math.abs(event.dip)
+                val severity = when {
+                    depth > 20 -> "Critical"
+                    depth > 14 -> "High"
+                    depth > 10 -> "Medium"
+                    else -> "Low"
+                }
+
                 val report = PotholeReport(
                     type = "Auto",
-                    severity = if (event.severity > 0.8) "High" else "Medium",
-                    latitude = 0.0, // GPS needed from phone in real sync
-                    longitude = 0.0,
-                    timestamp = event.timestamp
+                    severity = severity,
+                    latitude = lat, // Use phone's GPS location
+                    longitude = lng,
+                    timestamp = System.currentTimeMillis() // Use current time of sync
                 )
                 dao.insertReport(report)
             }
         } catch (e: Exception) {
-            // Log error or handle offline state
             e.printStackTrace()
         }
     }
