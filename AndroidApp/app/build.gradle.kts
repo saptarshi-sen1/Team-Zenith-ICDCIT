@@ -32,7 +32,10 @@ android {
             properties.load(FileInputStream(localProperties))
         }
         
-        val key = properties.getProperty("GEMINI_API_KEY") ?: "\"PLACEHOLDER_KEY\""
+        // IMPORTANT: Must wrap the key in escaped quotes for buildConfigField to generate valid Java String
+        val rawKey = properties.getProperty("GEMINI_API_KEY")
+        val key = if (rawKey != null) "\"$rawKey\"" else "\"PLACEHOLDER_KEY\""
+        
         buildConfigField("String", "GEMINI_API_KEY", key)
     }
 
