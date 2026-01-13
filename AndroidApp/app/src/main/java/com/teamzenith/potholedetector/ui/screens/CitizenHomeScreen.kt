@@ -141,7 +141,7 @@ fun ReportItem(report: PotholeReport) {
                  Spacer(modifier = Modifier.height(8.dp))
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             Spacer(modifier = Modifier.height(8.dp))
 
             Column {
