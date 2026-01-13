@@ -7,7 +7,6 @@ interface Esp32Api {
     suspend fun getStatus(): Esp32StatusResponse
 
     @GET("/events")
-    @GET("/events")
     suspend fun getEvents(): Esp32SyncResponse
 }
 
