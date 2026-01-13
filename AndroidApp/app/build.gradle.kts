@@ -100,6 +100,7 @@ dependencies {
 
     // OpenStreetMap (OSMDroid)
     implementation(libs.osmdroid.android)
+    implementation(libs.androidx.preference)
 
     // Camera
     implementation("androidx.camera:camera-core:1.3.1")

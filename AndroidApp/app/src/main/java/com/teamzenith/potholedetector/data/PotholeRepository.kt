@@ -1,7 +1,6 @@
 package com.teamzenith.potholedetector.data
 
 import android.graphics.Bitmap
-import com.example.potholedetector.data.remote.Esp32Api // Fix import in real file if package differs
 import com.teamzenith.potholedetector.data.local.PotholeDao
 import com.teamzenith.potholedetector.data.local.PotholeReport
 import com.teamzenith.potholedetector.data.remote.Esp32Api

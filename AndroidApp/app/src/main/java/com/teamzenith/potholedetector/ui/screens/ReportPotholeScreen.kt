@@ -17,6 +17,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.teamzenith.potholedetector.ui.viewmodel.ReportUiState
 import com.teamzenith.potholedetector.ui.viewmodel.ReportViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportPotholeScreen(
     onBack: () -> Unit,
