@@ -1,8 +1,12 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.google.ksp)
     alias(libs.plugins.hilt.android)
+    kotlin("kapt")
 }
 
 android {
@@ -22,10 +26,10 @@ android {
         }
         
         // Load API Key from local.properties
-        val properties = java.util.Properties()
+        val properties = Properties()
         val localProperties = project.rootProject.file("local.properties")
         if (localProperties.exists()) {
-            properties.load(java.io.FileInputStream(localProperties))
+            properties.load(FileInputStream(localProperties))
         }
         
         val key = properties.getProperty("GEMINI_API_KEY") ?: "\"PLACEHOLDER_KEY\""
