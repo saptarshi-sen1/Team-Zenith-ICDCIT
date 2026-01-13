@@ -52,7 +52,7 @@ object AppModule {
         // For now, we'll placeholder it to avoid build errors if key is missing, 
         // relying on the user to provide it.
         return GenerativeModel(
-            modelName = "gemini-pro-vision", 
+            modelName = "gemini-2.5-flash", 
             apiKey = BuildConfig.GEMINI_API_KEY // Ensure this is set in local.properties or env var
         )
     }

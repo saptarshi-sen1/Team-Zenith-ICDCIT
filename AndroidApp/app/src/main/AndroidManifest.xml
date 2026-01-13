@@ -23,6 +23,7 @@
         android:roundIcon="@drawable/ic_pothole"
         android:supportsRtl="true"
         android:theme="@style/Theme.PotholeDetector"
+        android:usesCleartextTraffic="true"
         tools:targetApi="31">
         
         <activity

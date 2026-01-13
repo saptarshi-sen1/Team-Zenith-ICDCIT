@@ -100,6 +100,12 @@ fun ReportItem(report: PotholeReport) {
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(text = "Detected at: ${java.util.Date(report.timestamp)}", style = MaterialTheme.typography.bodySmall)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Location: ${report.latitude.toFloat()}, ${report.longitude.toFloat()}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             if (report.description != null) {
                  Spacer(modifier = Modifier.height(4.dp))
                  Text(text = report.description, style = MaterialTheme.typography.bodyMedium)
