@@ -129,7 +129,7 @@ fun ReportItem(report: PotholeReport) {
                  val annotatedString = androidx.compose.ui.text.buildAnnotatedString {
                      parts.forEachIndexed { index, part ->
                          if (index % 2 == 1) { // Inside **
-                             androidx.compose.ui.text.withStyle(style = androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) {
+                             withStyle(style = androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) {
                                  append(part)
                              }
                          } else {
