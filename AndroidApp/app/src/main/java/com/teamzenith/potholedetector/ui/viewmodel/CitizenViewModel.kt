@@ -39,7 +39,10 @@ class CitizenViewModel @Inject constructor(
                         android.Manifest.permission.ACCESS_FINE_LOCATION
                     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
                 ) {
-                    fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                    val priority = com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY
+                    val token = com.google.android.gms.tasks.CancellationTokenSource().token
+                    
+                    fusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener { location ->
                         viewModelScope.launch {
                             val lat = location?.latitude ?: 0.0
                             val lng = location?.longitude ?: 0.0

@@ -26,7 +26,8 @@ object AppModule {
             context,
             PotholeDatabase::class.java,
             "pothole_db"
-        ).build()
+        ).fallbackToDestructiveMigration()
+        .build()
     }
 
     @Provides

@@ -18,11 +18,17 @@ class ReportViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<ReportUiState>(ReportUiState.Idle)
     val uiState: StateFlow<ReportUiState> = _uiState
 
-    fun submitReport(bitmap: Bitmap, lat: Double, lng: Double) {
+    fun submitReport(
+        bitmap: Bitmap?,
+        uri: String?,
+        mediaType: String,
+        lat: Double, 
+        lng: Double
+    ) {
         viewModelScope.launch {
             _uiState.value = ReportUiState.Analyzing
             try {
-                repository.createManualReport(bitmap, lat, lng)
+                repository.createManualReport(bitmap, uri, mediaType, lat, lng)
                 _uiState.value = ReportUiState.Success
             } catch (e: Exception) {
                 _uiState.value = ReportUiState.Error(e.message ?: "Unknown error")

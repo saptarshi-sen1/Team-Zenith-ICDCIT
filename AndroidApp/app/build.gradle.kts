@@ -114,6 +114,7 @@ dependencies {
     
     // Coil (Image Loading)
     implementation("io.coil-kt:coil-compose:2.5.0")
+    implementation("androidx.exifinterface:exifinterface:1.3.6")
     
     // Icons
     implementation("androidx.compose.material:material-icons-extended:1.6.1")

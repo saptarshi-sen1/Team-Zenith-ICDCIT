@@ -19,4 +19,6 @@ interface PotholeDao {
     
     @Query("DELETE FROM pothole_reports")
     suspend fun clearAll()
+    @Query("SELECT EXISTS(SELECT 1 FROM pothole_reports WHERE externalId = :externalId)")
+    suspend fun existsByExternalId(externalId: String): Boolean
 }

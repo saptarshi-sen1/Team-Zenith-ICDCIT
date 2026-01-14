@@ -21,43 +21,71 @@ class PotholeRepository @Inject constructor(
         try {
             val response = esp32Api.getEvents()
             response.events.forEach { event ->
-                // Map 'dip' to severity. Assuming negative dip means depth.
-                // Example: -22 is deeper than -16.
-                val depth = kotlin.math.abs(event.dip)
-                val severity = when {
-                    depth > 20 -> "Critical"
-                    depth > 14 -> "High"
-                    depth > 10 -> "Medium"
-                    else -> "Low"
-                }
+                val externalId = "esp32_${response.device}_${event.time_s}_${event.dip}"
+                
+                // Deduplication check
+                if (!dao.existsByExternalId(externalId)) {
+                    // Map 'dip' to severity. Assuming negative dip means depth.
+                    val depth = kotlin.math.abs(event.dip)
+                    val severity = when {
+                        depth > 20 -> "Critical"
+                        depth > 14 -> "High"
+                        depth > 10 -> "Medium"
+                        else -> "Low"
+                    }
 
-                val report = PotholeReport(
-                    type = "Auto",
-                    severity = severity,
-                    latitude = lat, // Use phone's GPS location
-                    longitude = lng,
-                    timestamp = System.currentTimeMillis() // Use current time of sync
-                )
-                dao.insertReport(report)
+                    val report = PotholeReport(
+                        type = "Auto",
+                        severity = severity,
+                        latitude = lat, // Use phone's GPS location
+                        longitude = lng,
+                        timestamp = System.currentTimeMillis(), // Use current time of sync
+                        externalId = externalId,
+                        isSynced = true // Auto reports are "synced" from device
+                    )
+                    dao.insertReport(report)
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    // Manual Report with Gemini Analysis
-    suspend fun createManualReport(bitmap: Bitmap, lat: Double, lng: Double) {
-        // 1. Analyze with Gemini
-        val analysis = geminiHelper.analyzePotholeImage(bitmap)
+    // Manual Report with Gemini Analysis and Media
+    suspend fun createManualReport(
+        bitmap: Bitmap?, // Null if video or no image
+        imageUri: String?, // URI for image or video
+        mediaType: String, // "IMAGE" or "VIDEO"
+        lat: Double, 
+        lng: Double
+    ) {
+        var severity = "Medium"
+        var description = "Manual Report"
+
+        // 1. Analyze with Gemini if it is an image
+        if (mediaType == "IMAGE" && bitmap != null) {
+            try {
+                val analysis = geminiHelper.analyzePotholeImage(bitmap)
+                severity = analysis.severity
+                description = analysis.description
+            } catch (e: Exception) {
+                // Fallback if analysis fails
+                description = "Analysis failed: ${e.message}"
+            }
+        } else if (mediaType == "VIDEO") {
+            description = "Video Report"
+            // Future: Upload video to Gemini 1.5 Pro for analysis
+        }
         
         // 2. Save to Local DB
         val report = PotholeReport(
             type = "Manual",
-            severity = analysis.severity,
+            severity = severity,
             latitude = lat,
             longitude = lng,
-            description = analysis.description,
-            imageUrl = "captured_image_path", // In real app, save bitmap to file and put path here
+            description = description,
+            imageUrl = imageUri, 
+            mediaType = mediaType,
             isSynced = false
         )
         dao.insertReport(report)
