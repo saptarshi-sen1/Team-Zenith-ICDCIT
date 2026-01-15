@@ -27,7 +27,21 @@ class CitizenViewModel @Inject constructor(
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing
 
+    private val _isRideActive = MutableStateFlow(false)
+    val isRideActive: StateFlow<Boolean> = _isRideActive
+
+    private val _roadStatus = MutableStateFlow("Safe")
+    val roadStatus: StateFlow<String> = _roadStatus
+
     private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+
+    fun toggleRide() {
+        _isRideActive.value = !_isRideActive.value
+        if (_isRideActive.value) {
+            // Start periodic sync or service
+            // For now, we'll simulate listening
+        }
+    }
 
     fun refreshData() {
         viewModelScope.launch {
@@ -48,6 +62,10 @@ class CitizenViewModel @Inject constructor(
                             val lng = location?.longitude ?: 0.0
                             repository.syncWithEsp32(lat, lng)
                             _isSyncing.value = false
+                            
+                            // Simple logic to update status based on recent reports near location
+                            // (Placeholder logic)
+                            _roadStatus.value = "Safe" // Default
                         }
                     }.addOnFailureListener {
                         viewModelScope.launch {

@@ -1,24 +1,17 @@
 package com.teamzenith.potholedetector.ui.screens
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AdminPanelSettings
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.teamzenith.potholedetector.data.local.PotholeReport
@@ -33,12 +26,33 @@ fun CitizenHomeScreen(
 ) {
     val reports by viewModel.reports.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
+    val isRideActive by viewModel.isRideActive.collectAsState()
+    val roadStatus by viewModel.roadStatus.collectAsState()
+
+    var showMap by remember { mutableStateOf(false) }
+    var ruralMode by remember { mutableStateOf(false) }
+    var rainMode by remember { mutableStateOf(false) }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Pothole Detector") },
+                title = { 
+                    Column {
+                        Text("Pothole Detector", style = MaterialTheme.typography.titleMedium)
+                        Text(if (isRideActive) "Ride Active - Monitoring..." else "Ride Inactive", 
+                             style = MaterialTheme.typography.bodySmall,
+                             color = if (isRideActive) Color.Green else Color.Gray)
+                    }
+                },
                 actions = {
+                    IconButton(onClick = { showMap = !showMap }) {
+                        Icon(
+                            if (showMap) Icons.Default.List else Icons.Default.Map,
+                            contentDescription = "Toggle View"
+                        )
+                    }
                     IconButton(onClick = onNavigateToDashboard) {
                         Icon(Icons.Default.AdminPanelSettings, contentDescription = "Authority Dashboard")
                     }
@@ -49,31 +63,106 @@ fun CitizenHomeScreen(
                             Icon(Icons.Default.Refresh, contentDescription = "Sync")
                         }
                     }
+                    // Logout could be here
                 }
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNavigateToReport) {
-                Icon(Icons.Default.Add, contentDescription = "Report Pothole")
+            Column(horizontalAlignment = Alignment.End) {
+                 FloatingActionButton(
+                    onClick = { 
+                        viewModel.toggleRide() 
+                        val intent = android.content.Intent(context, com.teamzenith.potholedetector.services.SensorService::class.java)
+                        if (!isRideActive) { // Intent is to START (since we toggle, check if it BECAME active or check previous state? viewModel toggle flips it immediately)
+                             // Logic: toggleRide flips the boolean. If it's NOW true, we start. 
+                             // BUT, the state collected 'isRideActive' might not update instantly in this closure.
+                             // Better to trust the Action.
+                             intent.action = com.teamzenith.potholedetector.services.SensorService.ACTION_START
+                             context.startForegroundService(intent)
+                        } else {
+                             intent.action = com.teamzenith.potholedetector.services.SensorService.ACTION_STOP
+                             context.startService(intent)
+                        }
+                    },
+                    containerColor = if (isRideActive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                ) {
+                    Icon(
+                        if (isRideActive) Icons.Default.Stop else Icons.Default.PlayArrow, 
+                        contentDescription = "Start/Stop Ride"
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                FloatingActionButton(onClick = onNavigateToReport) {
+                    Icon(Icons.Default.Add, contentDescription = "Report Pothole")
+                }
             }
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).padding(16.dp)) {
-            Text(
-                "Recent Detections",
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        Column(modifier = Modifier.padding(padding)) {
+            // Live Status Banner
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = when (roadStatus) {
+                        "Dangerous" -> Color(0xFFFFCDD2) // Red
+                        "Uneven" -> Color(0xFFFFF9C4)    // Yellow
+                        else -> Color(0xFFC8E6C9)        // Green
+                    }
+                ),
+                shape = androidx.compose.ui.graphics.RectangleShape,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                items(reports) { report ->
-                    ReportItem(report)
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        when (roadStatus) {
+                            "Dangerous" -> Icons.Default.Warning
+                            "Uneven" -> Icons.Default.Terrain
+                            else -> Icons.Default.CheckCircle
+                        },
+                        contentDescription = null,
+                        tint = Color.Black
+                    )
+                    Spacer(modifier = Modifier.width(16.dp)) // Space between icon and text
+                    Text(
+                        text = "Status: $roadStatus",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold
+                    )
+                     Spacer(modifier = Modifier.weight(1f))
+                    // Toggles
+                    IconToggleButton(checked = ruralMode, onCheckedChange = { ruralMode = it }) {
+                        Icon(Icons.Default.Agriculture, "Rural Mode", tint = if (ruralMode) MaterialTheme.colorScheme.primary else Color.Gray)
+                    }
+                     IconToggleButton(checked = rainMode, onCheckedChange = { rainMode = it }) {
+                        Icon(Icons.Default.WaterDrop, "Rain Mode", tint = if (rainMode) MaterialTheme.colorScheme.primary else Color.Gray)
+                    }
                 }
-                if (reports.isEmpty()) {
+            }
+            
+            if (showMap) {
+                MapScreen(reports = reports)
+            } else {
+                 LazyColumn(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     item {
-                        Text("No potholes detected yet.", style = MaterialTheme.typography.bodyMedium)
+                         Text(
+                            "Recent Detections",
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                    items(reports) { report ->
+                        ReportItem(report)
+                    }
+                    if (reports.isEmpty()) {
+                        item {
+                            Text("No potholes detected yet.", style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
@@ -124,20 +213,7 @@ fun ReportItem(report: PotholeReport) {
             Spacer(modifier = Modifier.height(8.dp))
             
             if (report.description != null) {
-                 // Simple markdown parser for **bold**
-                 val parts = report.description.split("**")
-                 val annotatedString = androidx.compose.ui.text.buildAnnotatedString {
-                     parts.forEachIndexed { index, part ->
-                         if (index % 2 == 1) { // Inside **
-                             withStyle(style = androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) {
-                                 append(part)
-                             }
-                         } else {
-                             append(part)
-                         }
-                     }
-                 }
-                 Text(text = annotatedString, style = MaterialTheme.typography.bodyMedium)
+                 Text(text = report.description, style = MaterialTheme.typography.bodyMedium)
                  Spacer(modifier = Modifier.height(8.dp))
             }
 
@@ -147,7 +223,7 @@ fun ReportItem(report: PotholeReport) {
             Column {
                  Row(verticalAlignment = Alignment.CenterVertically) {
                      Icon(
-                         imageVector = androidx.compose.material.icons.Icons.Default.AccessTime, 
+                         imageVector = Icons.Default.AccessTime, 
                          contentDescription = null,
                          modifier = Modifier.size(14.dp),
                          tint = MaterialTheme.colorScheme.outline
@@ -162,7 +238,7 @@ fun ReportItem(report: PotholeReport) {
                  Spacer(modifier = Modifier.height(4.dp))
                  Row(verticalAlignment = Alignment.CenterVertically) {
                      Icon(
-                         imageVector = androidx.compose.material.icons.Icons.Default.LocationOn, 
+                         imageVector = Icons.Default.LocationOn, 
                          contentDescription = null,
                          modifier = Modifier.size(14.dp),
                          tint = MaterialTheme.colorScheme.outline

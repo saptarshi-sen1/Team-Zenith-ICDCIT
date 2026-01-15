@@ -36,7 +36,16 @@ class MainActivity : ComponentActivity() {
 fun PotholeAppNavigation() {
     val navController = rememberNavController()
     
-    NavHost(navController = navController, startDestination = "citizen_home") {
+    NavHost(navController = navController, startDestination = "login") {
+        composable("login") {
+            com.teamzenith.potholedetector.ui.screens.LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate("citizen_home") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                }
+            )
+        }
         composable("citizen_home") {
             CitizenHomeScreen(
                 onNavigateToReport = { navController.navigate("report_pothole") },
