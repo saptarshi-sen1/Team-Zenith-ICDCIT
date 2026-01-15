@@ -94,7 +94,7 @@ class SensorService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Pothole Detector Active")
             .setContentText(contentText)
-            .setSmallIcon(R.drawable.ic_launcher_foreground) // Use default launcher icon if drawable missing
+            .setSmallIcon(R.drawable.ic_pothole) 
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
     }
